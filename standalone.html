@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NebulaDocs - Zero-Gravity Mission Control</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            space: {
+              950: '#030712',
+              900: '#0b0f19',
+              850: '#111827',
+              800: '#1f2937',
+              700: '#374151',
+            },
+            nebula: {
+              cyan: '#22d3ee',
+              purple: '#a855f7',
+              indigo: '#6366f1',
+              emerald: '#10b981',
+              rose: '#f43f5e',
+              amber: '#f59e0b',
+            }
+          },
+          animation: {
+            'float-1': 'float1 5s ease-in-out infinite',
+            'float-2': 'float2 6s ease-in-out infinite 0.5s',
+            'float-3': 'float3 5.5s ease-in-out infinite 1s',
+            'spin-slow': 'spin 12s linear infinite',
+          },
+          keyframes: {
+            float1: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            float2: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-14px)' },
+            },
+            float3: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- React 18, ReactDOM & Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #030712;
+      color: #f1f5f9;
+    }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .cosmic-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-space-950 text-slate-100 antialiased selection:bg-nebula-cyan/30 selection:text-nebula-cyan min-h-screen cosmic-grid">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useRef } = React;
+    const API_BASE_URL = 'http://127.0.0.1:8000';
+
+    function App() {
+      const [stats, setStats] = useState(null);
+      const [cleanData, setCleanData] = useState([]);
+      const [quarantineData, setQuarantineData] = useState([]);
+      const [activeTab, setActiveTab] = useState('clean');
+      const [isLoading, setIsLoading] = useState(true);
+      const [isProcessing, setIsProcessing] = useState(false);
+      const [processingStep, setProcessingStep] = useState(0);
+      const [isDragOver, setIsDragOver] = useState(false);
+      const [error, setError] = useState(null);
+      const [uploadSuccess, setUploadSuccess] = useState(null);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [backendOnline, setBackendOnline] = useState(false);
+      const fileInputRef = useRef(null);
+
+      const fetchData = useCallback(async () => {
+        setIsLoading(true);
+        setError(null);
+        try {
+          const statsRes = await fetch(`${API_BASE_URL}/api/stats`);
+          if (!statsRes.ok) throw new Error(`Stats HTTP error ${statsRes.status}`);
+          const statsJson = await statsRes.json();
+          setStats(statsJson);
+          setBackendOnline(true);
+
+          const cleanRes = await fetch(`${API_BASE_URL}/api/clean-data`);
+          if (cleanRes.ok) {
+            const cleanJson = await cleanRes.json();
+            setCleanData(Array.isArray(cleanJson) ? cleanJson : []);
+          }
+
+          const quarantineRes = await fetch(`${API_BASE_URL}/api/quarantine`);
+          if (quarantineRes.ok) {
+            const quarantineJson = await quarantineRes.json();
+            setQuarantineData(Array.isArray(quarantineJson) ? quarantineJson : []);
+          }
+        } catch (err) {
+          console.error(err);
+          setError(`Cannot connect to FastAPI backend at ${API_BASE_URL}. Ensure uvicorn is running.`);
+          setBackendOnline(false);
+        } finally {
+          setIsLoading(false);
+        }
+      }, []);
+
+      useEffect(() => {
+        fetchData();
+        const interval = setInterval(fetchData, 30000);
+        return () => clearInterval(interval);
+      }, [fetchData]);
+
+      const handleFileUpload = async (file) => {
+        if (!file) return;
+        if (!file.name.endsWith('.csv')) {
+          setError('Please upload a valid .csv file.');
+          return;
+        }
+
+        setIsProcessing(true);
+        setError(null);
+        setUploadSuccess(null);
+        setProcessingStep(1);
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        setTimeout(() => setProcessingStep(2), 700);
+        setTimeout(() => setProcessingStep(3), 1400);
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/upload-and-run`, {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (!response.ok) {
+            const errDetail = await response.json().catch(() => ({}));
+            throw new Error(errDetail.detail || `Upload failed with status ${response.status}`);
+          }
+
+          const result = await response.json();
+          setStats(result);
+          setUploadSuccess(`Pipeline executed! Processed ${result.total_rows} rows from ${file.name}.`);
+          await fetchData();
+        } catch (err) {
+          console.error(err);
+          setError(err.message || 'Pipeline execution failed.');
+        } finally {
+          setIsProcessing(false);
+          setProcessingStep(0);
+        }
+      };
+
+      const filteredCleanData = cleanData.filter((row) =>
+        Object.values(row).some(
+          (val) => val !== null && String(val).toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      );
+
+      const filteredQuarantineData = quarantineData.filter((row) =>
+        Object.values(row).some(
+          (val) => val !== null && String(val).toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      );
+
+      const cleanPercentage = stats?.total_rows
+        ? Math.round((stats.clean_rows / stats.total_rows) * 100)
+        : 0;
+
+      return (
+        <div className="min-h-screen text-slate-100 pb-20 relative overflow-x-hidden">
+          {/* Cosmic Glows */}
+          <div className="absolute top-0 left-1/4 w-[600px] h-[400px] bg-indigo-600/15 rounded-full blur-[140px] pointer-events-none"></div>
+          <div className="absolute top-20 right-1/4 w-[500px] h-[350px] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+          <div className="absolute top-[600px] left-1/3 w-[700px] h-[400px] bg-cyan-500/10 rounded-full blur-[150px] pointer-events-none"></div>
+
+          {/* Header */}
+          <header className="border-b border-space-800/80 backdrop-blur-md bg-space-950/70 sticky top-0 z-40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 text-white font-bold text-xl">
+                  🌌
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-cyan-400 bg-clip-text text-transparent">
+                      NebulaDocs
+                    </span>
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-cyan-400 border border-indigo-500/40 font-semibold tracking-wider">
+                      Mission Control
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 font-mono">Zero-Gravity Cloud Data Pipeline</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-space-900/80 border border-space-800 text-xs">
+                  <span className={`w-2 h-2 rounded-full ${backendOnline ? 'bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50' : 'bg-rose-500'}`}></span>
+                  <span className="text-slate-400 hidden sm:inline">Backend:</span>
+                  <span className="font-mono text-slate-200">{backendOnline ? '127.0.0.1:8000' : 'Disconnected'}</span>
+                </div>
+
+                <button
+                  onClick={fetchData}
+                  disabled={isLoading || isProcessing}
+                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-space-850 hover:bg-space-800 border border-space-700/80 text-xs font-medium text-slate-200 transition-all hover:border-slate-600 disabled:opacity-50"
+                >
+                  <span className={isLoading ? 'animate-spin inline-block' : ''}>🔄</span>
+                  <span className="hidden sm:inline">Sync</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+            {/* Error / Success Notifications */}
+            {error && (
+              <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/80 text-rose-200 text-sm flex items-start gap-3 shadow-lg">
+                <span className="text-rose-400">⚠️</span>
+                <div className="flex-1">
+                  <p className="font-semibold text-rose-300">Connection Alert</p>
+                  <p className="text-xs text-rose-300/80 mt-0.5">{error}</p>
+                </div>
+                <button onClick={() => setError(null)} className="text-rose-400 hover:text-rose-200 text-xs font-mono">✕</button>
+              </div>
+            )}
+
+            {uploadSuccess && (
+              <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/80 text-emerald-200 text-sm flex items-start gap-3 shadow-lg">
+                <span className="text-emerald-400">✅</span>
+                <div className="flex-1">
+                  <p className="font-semibold text-emerald-300">Pipeline Execution Complete</p>
+                  <p className="text-xs text-emerald-300/80 mt-0.5">{uploadSuccess}</p>
+                </div>
+                <button onClick={() => setUploadSuccess(null)} className="text-emerald-400 hover:text-emerald-200 text-xs font-mono">✕</button>
+              </div>
+            )}
+
+            {/* 1) FLOATING ZERO-GRAVITY METRIC CARDS */}
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    <span className="text-cyan-400">⚡</span>
+                    Zero-Gravity Telemetry
+                  </h2>
+                  <p className="text-xs text-slate-400">Live analytical metrics synced from DuckDB</p>
+                </div>
+                {stats?.latest_audit?.run_timestamp && (
+                  <span className="text-[11px] font-mono text-slate-400 bg-space-900 px-2.5 py-1 rounded-md border border-space-800">
+                    Last Run: {new Date(stats.latest_audit.run_timestamp).toLocaleTimeString()}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Total Records */}
+                <div className="relative p-6 rounded-2xl bg-space-900/80 backdrop-blur-xl border border-space-800 hover:border-indigo-500/50 transition-all shadow-xl animate-float-1 group">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Total Records</span>
+                    <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold">
+                      🗄️
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-baseline gap-3">
+                    <span className="text-4xl font-extrabold font-mono tracking-tight text-white">{stats?.total_rows ?? '—'}</span>
+                    <span className="text-xs text-slate-400 font-mono">100% Ingested</span>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-space-800/80 flex items-center justify-between text-xs text-slate-400">
+                    <span>Warehouse Table</span>
+                    <span className="font-mono text-slate-300">nebuladocs.duckdb</span>
+                  </div>
+                </div>
+
+                {/* Clean Masked Rows */}
+                <div className="relative p-6 rounded-2xl bg-space-900/80 backdrop-blur-xl border border-space-800 hover:border-cyan-400/50 transition-all shadow-xl animate-float-2 group">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Clean Masked Rows</span>
+                    <div className="w-10 h-10 rounded-xl bg-cyan-400/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 font-bold">
+                      🛡️
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-baseline gap-3">
+                    <span className="text-4xl font-extrabold font-mono tracking-tight text-cyan-400">{stats?.clean_rows ?? '—'}</span>
+                    <span className="text-xs font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-2 py-0.5 rounded-full">
+                      {cleanPercentage}% Yield
+                    </span>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-space-800/80 flex items-center justify-between text-xs text-slate-400">
+                    <span>PII Redacted</span>
+                    <span className="font-mono text-slate-300">Presidio Anonymized</span>
+                  </div>
+                </div>
+
+                {/* Quarantined Rows */}
+                <div className="relative p-6 rounded-2xl bg-space-900/80 backdrop-blur-xl border border-space-800 hover:border-rose-500/50 transition-all shadow-xl animate-float-3 group">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Quarantined Rows</span>
+                    <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 font-bold">
+                      ☣️
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-baseline gap-3">
+                    <span className="text-4xl font-extrabold font-mono tracking-tight text-rose-400">{stats?.quarantined_rows ?? '—'}</span>
+                    <span className="text-xs font-mono text-rose-400 bg-rose-950/60 border border-rose-800 px-2 py-0.5 rounded-full">
+                      {stats?.total_rows ? 100 - cleanPercentage : 0}% Filtered
+                    </span>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-space-800/80 flex items-center justify-between text-xs text-slate-400">
+                    <span>Isolation Table</span>
+                    <span className="font-mono text-slate-300">quarantined_customers</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2) DRAG-AND-DROP CSV UPLOAD ZONE */}
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    <span className="text-purple-400">🛰️</span>
+                    Pipeline Ingestion Chamber
+                  </h2>
+                  <p className="text-xs text-slate-400">Upload customer CSV to run Quality Checks, PII Masking, and Warehouse Loader</p>
+                </div>
+              </div>
+
+              <div
+                onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(false);
+                  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFileUpload(e.dataTransfer.files[0]);
+                  }
+                }}
+                onClick={() => !isProcessing && fileInputRef.current?.click()}
+                className={`relative rounded-2xl border-2 border-dashed transition-all cursor-pointer p-8 sm:p-10 text-center backdrop-blur-xl overflow-hidden ${
+                  isDragOver
+                    ? 'border-cyan-400 bg-cyan-400/10 shadow-2xl scale-[1.01]'
+                    : 'border-space-700/80 bg-space-900/60 hover:border-purple-500/50 hover:bg-space-900/80'
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      handleFileUpload(e.target.files[0]);
+                    }
+                  }}
+                />
+
+                {isProcessing ? (
+                  <div className="py-4 flex flex-col items-center justify-center space-y-4">
+                    <div className="relative w-16 h-16 flex items-center justify-center">
+                      <div className="absolute inset-0 rounded-full border-2 border-cyan-400/30 animate-ping"></div>
+                      <div className="w-12 h-12 rounded-full border-2 border-t-cyan-400 border-r-purple-500 border-b-transparent border-l-transparent animate-spin"></div>
+                    </div>
+                    <div>
+                      <p className="text-base font-semibold text-white">Executing Cloud Data Engineering Pipeline...</p>
+                      <p className="text-xs font-mono text-slate-400">Quality Checks → Presidio Scrubbing → DuckDB Warehouse</p>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-mono pt-2">
+                      <span className={`px-2.5 py-1 rounded-full border ${processingStep >= 1 ? 'bg-indigo-500/20 border-indigo-500 text-cyan-300' : 'bg-space-850 border-space-800 text-slate-500'}`}>1. Quality</span>
+                      <span className="text-slate-600">→</span>
+                      <span className={`px-2.5 py-1 rounded-full border ${processingStep >= 2 ? 'bg-purple-500/20 border-purple-500 text-purple-300' : 'bg-space-850 border-space-800 text-slate-500'}`}>2. Presidio PII</span>
+                      <span className="text-slate-600">→</span>
+                      <span className={`px-2.5 py-1 rounded-full border ${processingStep >= 3 ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-space-850 border-space-800 text-slate-500'}`}>3. DuckDB</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-space-800 to-space-700 border border-space-600/50 flex items-center justify-center text-3xl shadow-lg">
+                      📤
+                    </div>
+                    <div>
+                      <p className="text-base font-semibold text-white">
+                        Drop raw customer CSV here, or <span className="text-cyan-400 underline underline-offset-4">browse</span>
+                      </p>
+                      <p className="text-xs text-slate-400 mt-1">
+                        Columns: customer_id, full_name, email, phone, aadhaar_number, age, signup_date
+                      </p>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-space-850 border border-space-700/80 text-[11px] font-mono text-slate-300">
+                      ⚡ Automated trigger for POST /api/upload-and-run
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* 3) INTERACTIVE TABS & TABLES */}
+            <section className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center p-1 bg-space-900 border border-space-800 rounded-xl max-w-fit">
+                  <button
+                    onClick={() => setActiveTab('clean')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                      activeTab === 'clean'
+                        ? 'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-md'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <span>🛡️</span>
+                    <span>Masked Clean Data</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/30 font-mono">{cleanData.length}</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('quarantine')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+                      activeTab === 'quarantine'
+                        ? 'bg-rose-600 text-white shadow-md'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <span>☣️</span>
+                    <span>Rejected Quarantine</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/30 font-mono">{quarantineData.length}</span>
+                  </button>
+                </div>
+
+                <div className="relative w-full sm:w-72">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search records..."
+                    className="w-full bg-space-900 border border-space-800 rounded-xl px-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              {/* Table Body */}
+              <div className="bg-space-900/80 backdrop-blur-xl border border-space-800 rounded-2xl overflow-hidden shadow-2xl">
+                <div className="overflow-x-auto max-h-[500px]">
+                  {activeTab === 'clean' ? (
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead className="sticky top-0 bg-space-850 border-b border-space-700/80 text-slate-400 font-mono uppercase tracking-wider text-[11px] z-10">
+                        <tr>
+                          <th className="py-3 px-4">Customer ID</th>
+                          <th className="py-3 px-4">Full Name</th>
+                          <th className="py-3 px-4">Email</th>
+                          <th className="py-3 px-4">Phone</th>
+                          <th className="py-3 px-4">Aadhaar (Redacted)</th>
+                          <th className="py-3 px-4">Age</th>
+                          <th className="py-3 px-4">Signup Date</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-space-800/60 font-mono">
+                        {filteredCleanData.length > 0 ? (
+                          filteredCleanData.map((row, idx) => (
+                            <tr key={idx} className="hover:bg-space-800/40 transition-colors">
+                              <td className="py-3 px-4 font-bold text-cyan-400">{row.customer_id}</td>
+                              <td className="py-3 px-4 font-sans text-slate-200 font-medium">{row.full_name}</td>
+                              <td className="py-3 px-4">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-500/20 text-cyan-300 border border-indigo-500/30 text-[11px]">
+                                  🔒 {row.email}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[11px]">
+                                  🔒 {row.phone}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-800/60 text-[11px]">
+                                  🔒 {row.aadhaar_number}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-slate-300">{row.age}</td>
+                              <td className="py-3 px-4 text-slate-400">{row.signup_date}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={7} className="py-12 text-center text-slate-500 font-sans">
+                              {isLoading ? 'Fetching clean records...' : 'No clean records match search.'}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead className="sticky top-0 bg-space-850 border-b border-space-700/80 text-slate-400 font-mono uppercase tracking-wider text-[11px] z-10">
+                        <tr>
+                          <th className="py-3 px-4">Customer ID</th>
+                          <th className="py-3 px-4">Failure Reason</th>
+                          <th className="py-3 px-4">Full Name</th>
+                          <th className="py-3 px-4">Email</th>
+                          <th className="py-3 px-4">Phone</th>
+                          <th className="py-3 px-4">Age</th>
+                          <th className="py-3 px-4">Signup Date</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-space-800/60 font-mono">
+                        {filteredQuarantineData.length > 0 ? (
+                          filteredQuarantineData.map((row, idx) => (
+                            <tr key={idx} className="hover:bg-rose-950/20 transition-colors">
+                              <td className="py-3 px-4 font-bold text-slate-400">
+                                {row.customer_id ? row.customer_id : <span className="text-rose-400 italic">null</span>}
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-950/60 text-rose-300 border border-rose-800/80 text-[11px] font-sans font-medium">
+                                  ⚠️ {row.failure_reason}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 font-sans text-slate-300">{row.full_name}</td>
+                              <td className="py-3 px-4 text-slate-400">{row.email}</td>
+                              <td className="py-3 px-4 text-slate-400">{row.phone}</td>
+                              <td className="py-3 px-4">
+                                <span className={row.age < 0 || row.age > 120 ? 'text-rose-400 font-bold' : 'text-slate-300'}>
+                                  {row.age}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-slate-400">{row.signup_date}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={7} className="py-12 text-center text-slate-500 font-sans">
+                              {isLoading ? 'Fetching quarantine records...' : 'No quarantined records match search.'}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+                <div className="py-3 px-4 bg-space-850/60 border-t border-space-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+                  <span>Showing <strong className="text-slate-200">{activeTab === 'clean' ? filteredCleanData.length : filteredQuarantineData.length}</strong> rows</span>
+                  <span>Endpoint: <code className="text-cyan-400">{activeTab === 'clean' ? '/api/clean-data' : '/api/quarantine'}</code></span>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
