@@ -1,0 +1,89 @@
+customer_id,full_name,email,phone,aadhaar_number,age,signup_date,failure_reason
+,Lindsey Roman,dudleynicholas@example.net,+91 6264112119,4691 6697 8480,61,2026-05-27,Missing customer_id
+,Frederick Sunder,kabirsoman@example.net,+91 6200140141,5267 7360 2606,34,2024-09-15,Missing customer_id
+,Tanya Campos,mohini57@example.net,+91 9406284028,8872 3430 9805,21,2024-04-10,Missing customer_id
+,Ekavir Varkey,vedika38@example.org,+91 6711684318,5990 9169 9854,31,2024-08-22,Missing customer_id
+,Cheryl Davis,rodney70@example.net,+91 8356287095,6624 7510 7991,22,2024-02-04,Missing customer_id
+CUST-10023,Krystal Stewart,elizabethedwards@example.com,+91 7354194771,4260 2563 4216,-5,2024-04-21,Invalid age: -5 (must be between 0 and 120)
+CUST-10024,Timothy Walls,echaudhry@example.net,+91 9338836384,5754 3303 6541,145,2025-06-06,Invalid age: 145 (must be between 0 and 120)
+CUST-10036,Edward Martinez,lbyrd@example.net,+91 9997356828,8889 3734 6706,150,2025-02-17,Invalid age: 150 (must be between 0 and 120)
+CUST-10041,Tanmayi Deol,stephanie79@example.net,+91 6721358005,2496 6319 3149,-1,2026-05-28,Invalid age: -1 (must be between 0 and 120)
+,Vansha Ahuja,karen68@example.net,+91 8956665975,6549 4808 3136,49,2025-05-18,Missing customer_id
+,Trevor Fisher,vbahl@example.net,+91 7305665554,5749 8941 3435,29,2026-11-29,Missing customer_id
+,Kristy Robinson,gary91@example.org,+91 9572949775,7204 7116 7190,27,2024-03-27,Missing customer_id
+,Sandra Zimmerman,jessicasheppard@example.com,+91 7692697161,3206 7974 0344,62,2025-04-22,Missing customer_id
+,Jesse Parker,hansdiya@example.org,+91 8444733679,3256 7468 0715,34,2024-06-26,Missing customer_id
+CUST-10064,Aishani Bumb,oscarborde@example.org,+91 9588922557,7339 6360 5766,-12,2025-02-19,Invalid age: -12 (must be between 0 and 120)
+,Amara Deep,fgilmore@example.org,+91 8932945529,5953 3942 1047,20,2026-10-31,Missing customer_id
+,Sarah Phelps,courtney78@example.org,+91 7729624046,5352 9042 2842,25,2024-08-13,Missing customer_id
+,Jagrati Prasad,johnjenkins@example.net,+91 6611365210,9589 1783 9084,47,2024-06-03,Missing customer_id
+CUST-10099,Victor Brown,gsimmons@example.com,+91 9777944609,6490 5814 7700,150,2024-02-18,Invalid age: 150 (must be between 0 and 120)
+,Brandon Simmons,stephanie71@example.org,+91 7490732457,7466 5905 1518,61,2024-03-11,Missing customer_id
+CUST-10108,Chandran Bumb,fstanley@example.net,+91 8935504321,8886 2392 4075,999,2025-02-25,Invalid age: 999 (must be between 0 and 120)
+,James Padilla,sandersjudy@example.com,+91 8949738493,4204 7277 9010,34,2025-04-16,Missing customer_id
+,Pushti Ravel,darius05@example.org,+91 7996534803,4898 6143 4103,44,2026-05-29,Missing customer_id
+,Ryan Sanchez,fosterkyle@example.com,+91 9167438668,3798 0893 2460,57,2024-11-29,Missing customer_id
+,Faqid Goel,wwebster@example.net,+91 9146744734,8540 5153 1952,20,2025-12-15,Missing customer_id
+CUST-10117,Emily Hayes,bhavini11@example.net,+91 7144996163,7486 8740 3450,150,2025-04-20,Invalid age: 150 (must be between 0 and 120)
+,Dominic Narayan,qmander@example.net,+91 9747060047,8275 7059 6401,180,2024-11-29,Missing customer_id; Invalid age: 180 (must be between 0 and 120)
+,Jennifer Martin,zashilben@example.net,+91 8601873197,4911 4678 6691,26,2026-07-15,Missing customer_id
+CUST-10136,Diya Mukherjee,wking@example.net,+91 8881155839,7650 6098 3584,-1,2024-10-08,Invalid age: -1 (must be between 0 and 120)
+CUST-10137,Anjali Dash,vpreston@example.com,+91 9641440255,9849 9121 6558,150,2024-12-05,Invalid age: 150 (must be between 0 and 120)
+,Bakhshi Date,jeevikapathak@example.com,+91 7874597473,2972 8962 3091,30,2025-09-23,Missing customer_id
+,Zarna Ram,abha73@example.net,+91 8811060614,9865 2785 8549,220,2025-12-29,Missing customer_id; Invalid age: 220 (must be between 0 and 120)
+CUST-10149,Zilmil Mander,ronith84@example.org,+91 7139019611,8724 0049 9154,220,2025-10-03,Invalid age: 220 (must be between 0 and 120)
+CUST-10151,Amanda Small,timothy64@example.com,+91 7288436227,8685 1612 2753,-5,2025-12-23,Invalid age: -5 (must be between 0 and 120)
+,William Daniels,melissamcdonald@example.org,+91 9807901168,9008 8600 8484,19,2024-11-26,Missing customer_id
+,Michael Lopez,pnaik@example.org,+91 9184846271,7679 3341 0166,42,2025-01-23,Missing customer_id
+CUST-10177,Yadavi Mukhopadhyay,jhalak93@example.org,+91 9391086098,2148 9025 0392,180,2025-05-07,Invalid age: 180 (must be between 0 and 120)
+CUST-10182,Urmi Balay,iwhite@example.net,+91 6301210399,8788 8610 1581,150,2025-01-13,Invalid age: 150 (must be between 0 and 120)
+,Arin Misra,opatel@example.org,+91 8388199600,9212 6464 7154,33,2024-12-13,Missing customer_id
+CUST-10190,Omaja Wagle,qkibe@example.org,+91 8278604592,2965 6101 4388,999,2025-11-07,Invalid age: 999 (must be between 0 and 120)
+CUST-10194,Ian Andrade,langjennifer@example.com,+91 8701133236,8736 2266 0937,180,2025-01-09,Invalid age: 180 (must be between 0 and 120)
+,Sean Figueroa,omisha42@example.org,+91 9104778194,5341 9182 5537,-1,2024-08-08,Missing customer_id; Invalid age: -1 (must be between 0 and 120)
+,Shaurya Sarma,fuenteslaura@example.com,+91 7902990996,8403 7613 7918,74,2024-04-30,Missing customer_id
+,Rachel Ward,kothariisha@example.org,+91 6381519299,5006 8486 6618,52,2025-08-08,Missing customer_id
+,Ashley Wilson,wolfscott@example.org,+91 6266870811,3277 5618 5374,47,2024-03-21,Missing customer_id
+CUST-10233,Brinda Mann,taylorkaren@example.com,+91 7230409444,2032 3651 9941,-5,2026-11-21,Invalid age: -5 (must be between 0 and 120)
+CUST-10236,Aaron Schroeder,eparmar@example.net,+91 7795009888,6768 7014 6263,999,2024-07-25,Invalid age: 999 (must be between 0 and 120)
+,Joshua Fields,aarav64@example.org,+91 9388390253,7054 4471 3247,67,2025-07-02,Missing customer_id
+CUST-10275,Kristy Hart,lmore@example.com,+91 9640453426,6210 4478 9856,-12,2024-03-07,Invalid age: -12 (must be between 0 and 120)
+,Tracy Walker,vdhaliwal@example.net,+91 7484315640,8420 8737 5300,60,2024-08-16,Missing customer_id
+CUST-10283,John Shields,siyaborah@example.org,+91 8569992383,6155 2166 7467,180,2023-12-22,Invalid age: 180 (must be between 0 and 120)
+,Joshua Lopez,jacob04@example.com,+91 7691090113,8631 7797 1775,25,2024-09-13,Missing customer_id
+CUST-10296,Stephanie Smith,juan71@example.org,+91 7315703009,5945 2288 5158,220,2024-10-24,Invalid age: 220 (must be between 0 and 120)
+,Nimrat Varghese,somkevin@example.net,+91 9862023079,4025 9094 7985,22,2025-09-18,Missing customer_id
+,Zayyan Mody,wwoodard@example.com,+91 8664138658,5281 8268 8615,32,2024-07-26,Missing customer_id
+,Kevin Ford,obera@example.net,+91 9822949013,3809 1901 5814,68,2025-04-30,Missing customer_id
+CUST-10310,Lakshmi Wagle,jbrown@example.org,+91 8751295118,3476 6072 8326,999,2024-12-09,Invalid age: 999 (must be between 0 and 120)
+CUST-10317,Jeevika Barad,kelsey90@example.net,+91 7382646055,3108 0996 9308,145,2025-11-24,Invalid age: 145 (must be between 0 and 120)
+CUST-10322,Harrison Kunda,qminhas@example.com,+91 6654762561,6638 6557 7908,-12,2024-03-18,Invalid age: -12 (must be between 0 and 120)
+CUST-10326,Meghan White,cheryl27@example.com,+91 8192071758,5797 7236 9292,999,2026-07-29,Invalid age: 999 (must be between 0 and 120)
+,Hiral Rajan,aptenaksh@example.net,+91 9987462850,4912 7990 8811,48,2026-06-20,Missing customer_id
+,Ashley Malone,omisha@example.net,+91 9372491666,6956 2137 2138,43,2025-07-22,Missing customer_id
+CUST-10344,Chaitaly Sen,groveroscar@example.net,+91 8626998235,4846 3920 8678,-5,2025-01-16,Invalid age: -5 (must be between 0 and 120)
+,Tina Meyer,zyadav@example.org,+91 7549997617,7564 7292 9314,69,2024-07-29,Missing customer_id
+,Christopher Marsh,sbora@example.net,+91 8542600470,6240 0825 4780,62,2024-08-30,Missing customer_id
+,Mr. Matthew Steele,diya62@example.org,+91 9523861817,5266 3416 3894,145,2024-08-25,Missing customer_id; Invalid age: 145 (must be between 0 and 120)
+,Warren Schultz,beth92@example.com,+91 8727813474,3630 0979 2513,28,2025-01-03,Missing customer_id
+CUST-10374,Alan Mills,catherinethompson@example.net,+91 9806437569,9899 4053 9103,220,2026-07-19,Invalid age: 220 (must be between 0 and 120)
+,Melissa Stewart,mooredenise@example.com,+91 7673271266,9558 5566 5939,52,2026-06-24,Missing customer_id
+,Eric Cooper,melissahopkins@example.net,+91 8107053228,6335 0488 8992,24,2025-04-02,Missing customer_id
+,Wendy Rhodes,nitara58@example.net,+91 6220658235,2392 4051 4770,39,2026-01-06,Missing customer_id
+,Paul Conrad,piyengar@example.net,+91 6374294163,4043 9407 0164,60,2026-07-13,Missing customer_id
+CUST-10396,Grace White,robertgoodwin@example.com,+91 8582291740,4329 8324 8262,-12,2024-10-01,Invalid age: -12 (must be between 0 and 120)
+,Chandran Warrior,harshmanda@example.com,+91 8558545314,7489 9529 9787,49,2026-01-21,Missing customer_id
+CUST-10414,Gautam Dora,vkalla@example.com,+91 7754344451,5430 1071 3966,-5,2026-04-09,Invalid age: -5 (must be between 0 and 120)
+,Mrs. Raven Rivera DVM,latamanya@example.org,+91 8475433873,5034 4144 8850,25,2024-06-16,Missing customer_id
+CUST-10425,Frank Davis,dayalpranav@example.org,+91 8680440242,9020 7016 0166,-12,2024-03-26,Invalid age: -12 (must be between 0 and 120)
+CUST-10428,Faras Kalita,kashyaplekha@example.org,+91 9132495867,3715 7724 5992,999,2025-06-28,Invalid age: 999 (must be between 0 and 120)
+CUST-10434,Danielle Scott,duncanashley@example.org,+91 9236961886,6058 0085 1403,180,2026-01-31,Invalid age: 180 (must be between 0 and 120)
+CUST-10438,Brittany Rogers,kelleyjose@example.com,+91 6720556736,9384 6895 0097,150,2026-03-27,Invalid age: 150 (must be between 0 and 120)
+CUST-10442,Nicholas Miller,manbirmani@example.org,+91 6804718104,6904 7128 1442,145,2025-12-29,Invalid age: 145 (must be between 0 and 120)
+CUST-10444,Krisha Vyas,onkar04@example.org,+91 6468130224,3292 7663 7239,150,2024-01-27,Invalid age: 150 (must be between 0 and 120)
+,Michelle Mckee,lopezvincent@example.com,+91 9609586681,6286 0476 5801,52,2024-01-12,Missing customer_id
+,Shawn Rich,jbaral@example.com,+91 6779454449,9320 3093 7618,59,2024-06-25,Missing customer_id
+CUST-10473,Hamsini Srinivas,brewertimothy@example.net,+91 9722197986,5929 0600 7806,999,2026-08-03,Invalid age: 999 (must be between 0 and 120)
+CUST-10480,Gauri Sibal,vermadevika@example.org,+91 6604834590,6795 1371 1624,-1,2025-10-30,Invalid age: -1 (must be between 0 and 120)
+,Brian Cervantes,troy01@example.org,+91 6331600910,9674 2662 9912,31,2026-07-29,Missing customer_id
+CUST-10499,Nirja Peri,subramanianjyoti@example.org,+91 9542375728,7213 2833 8988,999,2026-10-19,Invalid age: 999 (must be between 0 and 120)
